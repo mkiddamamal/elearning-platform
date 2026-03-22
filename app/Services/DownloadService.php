@@ -16,7 +16,7 @@ class DownloadService
             'payment_id'     => $payment->id,
             'secure_token'   => Str::uuid(),
             'max_downloads'  => config('elearning.download.max_attempts', 3),
-            'expires_at'     => now()->addHours(config('elearning.download.expire_hours', 48)),
+            'expires_at' => now()->addHours((int) config('elearning.download.expire_hours', 48)),
         ]);
     }
 

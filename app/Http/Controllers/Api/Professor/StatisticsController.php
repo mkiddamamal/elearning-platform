@@ -3,35 +3,45 @@
 namespace App\Http\Controllers\Api\Professor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Enrollment;
-use App\Models\QuizAttempt;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class StatisticsController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         $professor = $request->user()->professor;
-        $courseIds = $professor->courses()->pluck('id');
 
-        $enrollmentStats = Enrollment::whereIn('course_id', $courseIds)
-            ->selectRaw('course_id, COUNT(*) as total, AVG(completion_percent) as avg_completion')
-            ->groupBy('course_id')
-            ->with('course:id,title')
+        if (!$professor) {
+            return response()->json(['message' => 'Profil professeur introuvable.'], 404);
+        }
+
+        $courses = Course::where('professor_id', $professor->id)
+            ->withCount('enrollments')
             ->get();
 
-        $quizStats = QuizAttempt::whereHas('quiz', fn($q) => $q->whereIn('course_id', $courseIds))
-            ->selectRaw('quiz_id, COUNT(*) as attempts, AVG(score) as avg_score, SUM(is_passed) as passed')
-            ->groupBy('quiz_id')
-            ->with('quiz:id,title,course_id')
-            ->get();
+        $courseIds = $courses->pluck('id');
+
+        $totalStudents = Enrollment::whereIn('course_id', $courseIds)
+            ->distinct('student_id')
+            ->count('student_id');
+
+        $enrollmentStats = $courses->map(function ($c) {
+            return [
+                'course_id'         => $c->id,
+                'course_title'      => $c->title,
+                'total_enrollments' => $c->enrollments_count,
+            ];
+        });
 
         return response()->json([
-            'total_students'  => Enrollment::whereIn('course_id', $courseIds)->distinct('student_id')->count(),
-            'total_courses'   => $professor->courses()->count(),
-            'enrollment_stats'=> $enrollmentStats,
-            'quiz_stats'      => $quizStats,
+            'total_courses'    => $courses->count(),
+            'total_students'   => $totalStudents,
+            'pending_courses'  => $courses->where('status', 'pending')->count(),
+            'approved_courses' => $courses->where('status', 'approved')->count(),
+            'enrollment_stats' => $enrollmentStats,
+            'quiz_stats'       => [],
         ]);
     }
 }

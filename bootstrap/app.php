@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => \App\Http\Middleware\IsAdmin::class,
+            'role' => \App\Http\Middleware\CheckRole::class,  // ← CHANGEZ ÇA
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
