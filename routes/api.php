@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function () {
     Route::get('courses',          [CourseController::class, 'index']);
     Route::get('courses/{course}', [CourseController::class, 'show']);
     Route::get('categories',       [\App\Http\Controllers\Api\Admin\CategoryController::class, 'index']);
+    Route::get('certificates/verify/{number}', [\App\Http\Controllers\Api\Student\CertificateController::class, 'show']);
 
     // ── Authenticated ─────────────────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {
@@ -63,6 +64,8 @@ Route::prefix('v1')->group(function () {
             Route::post('live-sessions/{session}/book',    [Student\BookingController::class, 'store']);
             Route::get('progress',                         [Student\ProgressController::class, 'index']);
             Route::post('subscribe',                       [\App\Http\Controllers\Api\Shared\SubscriptionController::class, 'store']);
+            Route::get('certificates', [\App\Http\Controllers\Api\Student\CertificateController::class, 'index']);
+
         });
 
         // ── Payment callback ──────────────────────────────────

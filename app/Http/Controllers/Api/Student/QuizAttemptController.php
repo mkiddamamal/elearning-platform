@@ -58,5 +58,27 @@ class QuizAttemptController extends Controller
             'pass_score' => $quiz->pass_score,
             'attempt'    => $attempt,
         ], 201);
+
+        // Après la création de l'attempt
+$certificate = null;
+if ($isPassed) {
+    $course = $quiz->course;
+    if ($course) {
+        $certificate = app(\App\Services\CertificateService::class)
+            ->checkAndGenerate($student, $course);
+    }
+}
+
+return response()->json([
+    'score'       => $score,
+    'is_passed'   => $isPassed,
+    'pass_score'  => $quiz->pass_score,
+    'attempt'     => $attempt,
+    'certificate' => $certificate ? [
+        'message'            => '🎉 Félicitations ! Certificat généré !',
+        'certificate_number' => $certificate->certificate_number,
+        'issued_at'          => $certificate->issued_at,
+    ] : null,
+], 201);
     }
 }

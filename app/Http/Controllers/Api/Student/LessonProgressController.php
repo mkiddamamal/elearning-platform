@@ -1,11 +1,12 @@
 <?php
+// app/Http/Controllers/Api/Student/LessonProgressController.php
 
 namespace App\Http\Controllers\Api\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Services\CertificateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,8 +15,8 @@ class LessonProgressController extends Controller
     public function update(Request $request, Lesson $lesson): JsonResponse
     {
         $request->validate([
-            'watch_time_sec' => 'required|integer|min:0',
-            'is_completed'   => 'required|boolean',
+            'is_completed'  => 'required|boolean',
+            'watch_percent' => 'nullable|integer|min:0|max:100',
         ]);
 
         $student = $request->user()->student;
@@ -23,36 +24,27 @@ class LessonProgressController extends Controller
         $progress = LessonProgress::updateOrCreate(
             ['student_id' => $student->id, 'lesson_id' => $lesson->id],
             [
-                'course_id'      => $lesson->course_id,
-                'watch_time_sec' => $request->watch_time_sec,
-                'is_completed'   => $request->is_completed,
-                'completed_at'   => $request->is_completed ? now() : null,
+                'is_completed'  => $request->is_completed,
+                'watch_percent' => $request->watch_percent ?? 0,
             ]
         );
 
-        // Recalculer le % de complétion dans Enrollment
-        $this->updateEnrollmentProgress($student->id, $lesson->course_id);
+        $certificate = null;
 
-        return response()->json($progress);
-    }
+        // Vérifier si certificat à générer
+        if ($request->is_completed) {
+            $course = $lesson->course;
+            $certificate = app(CertificateService::class)
+                ->checkAndGenerate($student, $course);
+        }
 
-    private function updateEnrollmentProgress(int $studentId, int $courseId): void
-    {
-        $totalLessons = \App\Models\Lesson::where('course_id', $courseId)->count();
-        if ($totalLessons === 0) return;
-
-        $completedLessons = LessonProgress::where('student_id', $studentId)
-            ->where('course_id', $courseId)
-            ->where('is_completed', true)
-            ->count();
-
-        $percent = round(($completedLessons / $totalLessons) * 100, 2);
-
-        Enrollment::where('student_id', $studentId)
-            ->where('course_id', $courseId)
-            ->update([
-                'completion_percent' => $percent,
-                'last_accessed_at'   => now(),
-            ]);
+        return response()->json([
+            'progress'    => $progress,
+            'certificate' => $certificate ? [
+                'message'            => '🎉 Félicitations ! Certificat généré !',
+                'certificate_number' => $certificate->certificate_number,
+                'issued_at'          => $certificate->issued_at,
+            ] : null,
+        ]);
     }
 }
