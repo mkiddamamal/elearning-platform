@@ -9,14 +9,16 @@ use Illuminate\Http\Request;
 
 class CourseValidationController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $courses = Course::where('status', 'pending')
-            ->with(['professor.user', 'category'])
-            ->paginate(20);
-
-        return response()->json($courses);
-    }
+    public function index()
+{
+    // Récupère tous les cours avec les relations nécessaires
+    $courses = Course::with(['professor.user', 'category'])->get();
+    
+    return response()->json([
+        'success' => true,
+        'data' => $courses
+    ]);
+}
 
     public function validate(Request $request, Course $course): JsonResponse
     {

@@ -16,6 +16,11 @@ return new class extends Migration {
             $table->unsignedSmallInteger('order_index')->default(0);
             $table->unsignedSmallInteger('duration_minutes')->default(0);
             $table->boolean('is_free_preview')->default(false);
+            
+            // Nouveaux champs ajoutés pour la logique de téléchargement
+            $table->boolean('is_downloadable')->default(false);
+            $table->decimal('download_price', 10, 2)->nullable();
+            
             $table->timestamps();
         });
     }

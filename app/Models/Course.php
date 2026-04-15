@@ -9,14 +9,12 @@ class Course extends Model
 {
     protected $fillable = [
         'professor_id', 'category_id', 'title', 'description',
-        'cover_image', 'price', 'is_downloadable', 'download_price', 'status',
+        'cover_image', 'price', 'status', // Champs supprimés ici
     ];
 
     protected $casts = [
-        'status'          => CourseStatus::class,
-        'is_downloadable' => 'boolean',
-        'price'           => 'decimal:2',
-        'download_price'  => 'decimal:2',
+        'status' => CourseStatus::class,
+        'price'  => 'decimal:2',
     ];
 
     public function professor()   { return $this->belongsTo(Professor::class); }
@@ -24,7 +22,6 @@ class Course extends Model
     public function lessons()     { return $this->hasMany(Lesson::class)->orderBy('order_index'); }
     public function quizzes()     { return $this->hasMany(Quiz::class); }
     public function enrollments() { return $this->hasMany(Enrollment::class); }
-    public function downloads()   { return $this->hasMany(Download::class); }
 
     public function isApproved(): bool
     {

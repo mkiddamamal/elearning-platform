@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
+use App\Models\Lesson; // Modifier ici
 use App\Models\Download;
 use App\Models\Payment;
 use App\Services\DownloadService;
@@ -19,17 +19,20 @@ class DownloadController extends Controller
         private RevenueShareService $revenueShareService,
     ) {}
 
-    public function store(Request $request, Course $course): JsonResponse
+    // Remplacer Course par Lesson dans l'injection de dépendance
+    public function store(Request $request, Lesson $lesson): JsonResponse
     {
-        if (!$course->is_downloadable) {
-            return response()->json(['message' => 'Ce cours n\'est pas téléchargeable.'], 403);
+        // Vérifier si la leçon est téléchargeable (assurez-vous que ce champ existe dans la table lessons)
+        if (!$lesson->is_downloadable) {
+            return response()->json(['message' => 'Cette leçon n\'est pas téléchargeable.'], 403);
         }
 
         $student = $request->user()->student;
 
-        // Vérifier si déjà acheté
+        // Vérifier si déjà acheté (remplacer course_id par lesson_id)
         $existing = Download::where('student_id', $student->id)
-            ->where('course_id', $course->id)->first();
+            ->where('lesson_id', $lesson->id) 
+            ->first();
 
         if ($existing && !$existing->isExpired()) {
             return response()->json([
@@ -38,14 +41,14 @@ class DownloadController extends Controller
             ]);
         }
 
-        // Créer le paiement (à intégrer avec votre gateway)
+        // Créer le paiement
         $payment = Payment::create([
             'student_id'      => $student->id,
-            'amount'          => $course->download_price,
-            'type'            => 'course_purchase',
-            'status'          => 'success', // après callback du gateway
+            'amount'          => $lesson->download_price, // Prix spécifique à la leçon
+            'type'            => 'lesson_purchase',      // Type mis à jour
+            'status'          => 'success',
             'transaction_ref' => Str::uuid(),
-            'course_id'       => $course->id,
+            'lesson_id'       => $lesson->id,            // Remplacer course_id par lesson_id
             'date'            => now(),
         ]);
 
@@ -76,9 +79,9 @@ class DownloadController extends Controller
         $download->decrement('max_downloads');
         $download->update(['downloaded_at' => now()]);
 
-        // Retourner l'URL du fichier
+        // Retourner l'URL du fichier basée sur lesson_id
         return response()->json([
-            'download_url'    => asset('storage/downloads/' . $download->course_id . '.zip'),
+            'download_url'    => asset('storage/lessons/' . $download->lesson_id . '.zip'),
             'remaining'       => $download->max_downloads,
         ]);
     }

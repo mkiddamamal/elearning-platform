@@ -9,7 +9,7 @@ class Download extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'student_id', 'course_id', 'payment_id',
+        'student_id', 'lesson_id', 'payment_id',
         'secure_token', 'max_downloads', 'expires_at', 'downloaded_at',
     ];
 
@@ -19,7 +19,7 @@ class Download extends Model
     ];
 
     public function student() { return $this->belongsTo(Student::class); }
-    public function course()  { return $this->belongsTo(Course::class); }
+    public function lesson() { return $this->belongsTo(Lesson::class);}
     public function payment() { return $this->belongsTo(Payment::class); }
 
     public function isExpired(): bool { return $this->expires_at->isPast(); }

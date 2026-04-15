@@ -25,10 +25,14 @@ class LessonController extends Controller
             'order_index'      => 'required|integer|min:0',
             'duration_minutes' => 'nullable|integer|min:0',
             'is_free_preview'  => 'boolean',
+            // Nouveaux champs
+            'is_downloadable'  => 'boolean',
+            'download_price'   => 'required_if:is_downloadable,true|nullable|numeric|min:0',
         ]);
 
         $lesson = $course->lessons()->create($request->only([
-            'title','type','content_url','order_index','duration_minutes','is_free_preview'
+            'title','type','content_url','order_index','duration_minutes',
+            'is_free_preview', 'is_downloadable', 'download_price'
         ]));
 
         return response()->json(new LessonResource($lesson), 201);
@@ -43,10 +47,14 @@ class LessonController extends Controller
             'order_index'      => 'sometimes|integer|min:0',
             'duration_minutes' => 'nullable|integer|min:0',
             'is_free_preview'  => 'boolean',
+            // Nouveaux champs
+            'is_downloadable'  => 'boolean',
+            'download_price'   => 'required_if:is_downloadable,true|nullable|numeric|min:0',
         ]);
 
         $lesson->update($request->only([
-            'title','type','content_url','order_index','duration_minutes','is_free_preview'
+            'title','type','content_url','order_index','duration_minutes',
+            'is_free_preview', 'is_downloadable', 'download_price'
         ]));
 
         return response()->json(new LessonResource($lesson));

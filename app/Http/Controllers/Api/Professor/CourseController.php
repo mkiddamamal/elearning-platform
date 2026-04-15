@@ -29,22 +29,22 @@ class CourseController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'title'          => 'required|string|max:255',
-            'description'    => 'nullable|string',
-            'category_id'    => 'required|exists:categories,id',
-            'price'          => 'required|numeric|min:0',
-            'is_downloadable'=> 'boolean',
-            'download_price' => 'nullable|numeric|min:0',
-            'cover_image'    => 'nullable|string',
+            'title'       => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'required|exists:categories,id',
+            'price'       => 'required|numeric|min:0',
+            'cover_image' => 'nullable|string',
         ]);
 
         $course = $this->professor($request)->courses()->create([
-            ...$request->only(['title','description','category_id','price','is_downloadable','download_price','cover_image']),
+            ...$request->only(['title','description','category_id','price','cover_image']),
             'status' => 'pending',
         ]);
 
         return response()->json(new CourseResource($course), 201);
     }
+
+    
 
     public function show(Request $request, Course $course): JsonResponse
     {
@@ -57,18 +57,15 @@ class CourseController extends Controller
         $this->authorizeCourse($request, $course);
 
         $request->validate([
-            'title'          => 'sometimes|string|max:255',
-            'description'    => 'nullable|string',
-            'category_id'    => 'sometimes|exists:categories,id',
-            'price'          => 'sometimes|numeric|min:0',
-            'is_downloadable'=> 'boolean',
-            'download_price' => 'nullable|numeric|min:0',
-            'cover_image'    => 'nullable|string',
+            'title'       => 'sometimes|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'sometimes|exists:categories,id',
+            'price'       => 'sometimes|numeric|min:0',
+            'cover_image' => 'nullable|string',
         ]);
 
         $course->update($request->only([
-            'title','description','category_id','price',
-            'is_downloadable','download_price','cover_image'
+            'title','description','category_id','price','cover_image'
         ]));
 
         return response()->json(new CourseResource($course));

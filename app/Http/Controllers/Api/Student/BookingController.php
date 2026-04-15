@@ -16,6 +16,28 @@ class BookingController extends Controller
 {
     public function __construct(private RevenueShareService $revenueShareService) {}
 
+    public function index(Request $request): JsonResponse
+{
+    // Récupérer l'étudiant connecté
+    $student = $request->user()->student;
+
+    // Récupérer les sessions approuvées
+    $sessions = LiveSession::where('status', 'approved')
+        ->with('professor.user') // Charge le prof et son nom
+        ->withCount('bookings') // Pour savoir si c'est plein
+        ->get();
+
+    // Ajouter l'information si l'étudiant a déjà réservé
+    $sessions->map(function ($session) use ($student) {
+        $session->is_booked = Booking::where('student_id', $student->id)
+            ->where('live_session_id', $session->id)
+            ->exists();
+        return $session;
+    });
+
+    return response()->json($sessions);
+}
+
     public function store(Request $request, LiveSession $session): JsonResponse
     {
         $student = $request->user()->student;

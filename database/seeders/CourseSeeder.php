@@ -16,15 +16,14 @@ class CourseSeeder extends Seeder
 
         if ($professor && $category) {
             Course::create([
-                'professor_id'   => $professor->id,
-                'category_id'    => $category->id,
-                'title'          => 'Introduction au développement Laravel',
-                'description' => 'Apprenez Laravel de zéro jusqu\'à un niveau avancé.',
-                'price'          => 0,
-                'is_downloadable'=> true,
-                'download_price' => 150.00,
-                'status'         => 'approved',
-            ]);
+    'professor_id' => 1,
+    'category_id' => 1,
+    'title' => 'Introduction au développement Laravel',
+    'description' => 'Apprenez Laravel de zéro...',
+    'price' => 0,
+    'status' => 'approved',
+    // SUPPRIMEZ is_downloadable et download_price d'ici !
+]);
         }
     }
 }

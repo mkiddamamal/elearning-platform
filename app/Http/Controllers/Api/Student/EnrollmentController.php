@@ -11,6 +11,21 @@ use Illuminate\Http\Request;
 
 class EnrollmentController extends Controller
 {
+
+     // App\Http\Controllers\Api\Student\EnrollmentController.php
+
+public function index(Request $request)
+{
+    $student = $request->user()->student;
+
+    $enrollments = Enrollment::where('student_id', $student->id)
+        ->with(['course.professor.user']) // Indispensable pour le "whenLoaded"
+        ->latest()
+        ->get();
+
+    return EnrollmentResource::collection($enrollments);
+}
+
     public function store(Request $request, Course $course): JsonResponse
     {
         $student = $request->user()->student;

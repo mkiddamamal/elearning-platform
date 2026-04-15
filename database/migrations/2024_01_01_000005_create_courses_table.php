@@ -15,8 +15,7 @@ return new class extends Migration {
             $table->text('description')->nullable();
             $table->string('cover_image', 255)->nullable();
             $table->decimal('price', 10, 2)->default(0);
-            $table->boolean('is_downloadable')->default(false);
-            $table->decimal('download_price', 10, 2)->nullable();
+            // Les champs de téléchargement ont été supprimés d'ici
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->timestamps();
         });
